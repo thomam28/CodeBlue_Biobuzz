@@ -18,7 +18,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 public class BasicTeleOpMode extends LinearOpMode {
     private DcMotor FLW, FRW, BLW, BRW;
     private DcMotorEx intake, launcher;
-    //private CRServo flowerIntakeLeft, flowerIntakeRight, transfer;
+    private CRServo flowerIntakeLeft, flowerIntakeRight, transfer;
     private boolean intakeRunning = false;
     private boolean launcherRunning = false;
     private boolean flowerIntakeRunning = false;
@@ -30,14 +30,12 @@ public class BasicTeleOpMode extends LinearOpMode {
         BLW = hardwareMap.get(DcMotor.class, "BLW");
         BRW = hardwareMap.get(DcMotor.class, "BRW");
 
-        /*
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
+
         flowerIntakeLeft = hardwareMap.get(CRServo.class, "flowerIntakeLeft");
         flowerIntakeRight = hardwareMap.get(CRServo.class, "flowerIntakeRight");
         transfer = hardwareMap.get(CRServo.class, "transfer");
-        */
-
-        intake = hardwareMap.get(DcMotorEx.class, "intake");
-        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
 
         FLW.setDirection(DcMotorSimple.Direction.FORWARD);
         BLW.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -47,19 +45,15 @@ public class BasicTeleOpMode extends LinearOpMode {
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
         launcher.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        /*
         //flower intake directions
         flowerIntakeLeft.setDirection(CRServo.Direction.FORWARD);
         flowerIntakeRight.setDirection(CRServo.Direction.REVERSE);
-        */
 
         waitForStart();
-
         while (opModeIsActive()) {
             double y = gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x;
 
-            //need to rework the driving controls
             if(Math.abs(y) >= 0.4) {
                 FLW.setPower(y);
                 FRW.setPower(y);
@@ -79,6 +73,9 @@ public class BasicTeleOpMode extends LinearOpMode {
                 BRW.setPower(0);
             }
 
+            //make strafing with bumper controls
+            //add code here
+
             //pollen intake
             if(intakeRunning) {
                 intake.setPower(1);
@@ -86,15 +83,20 @@ public class BasicTeleOpMode extends LinearOpMode {
                 intake.setPower(0);
             }
 
+            //normal intake
             if(gamepad1.triangleWasPressed()) {
                 intakeRunning = !intakeRunning;
             }
+
+            //flower intake
+            //add code for turning off and on
 
             //launcher
             if(gamepad1.crossWasPressed()) {
                 launcherRunning = !launcherRunning;
             }
 
+            //read comments for flower intake
             if(gamepad1.dpad_up){
                 flowerIntakeRunning = true;
             }
@@ -103,15 +105,19 @@ public class BasicTeleOpMode extends LinearOpMode {
                 flowerIntakeRunning = true;
             }
 
-            /*
-            if(flowerIntakeRunning){
-                //flowerIntakeRight.setPower(1);
-                //flowerIntakeLeft.setPower(1);
-            } else {
-                //flowerIntakeRight.setPower(0);
-                //flowerIntakeLeft.setPower(0);
-            }
+            /*FIXME: this is for when the flower intake servos are replaced
+            flowerIntakeRight - control hub servo port 4
+            flowerIntakeLeft - expansion hub servo port 0
             */
+
+
+            if(flowerIntakeRunning){
+                flowerIntakeRight.setPower(1);
+                flowerIntakeLeft.setPower(1);
+            } else {
+                flowerIntakeRight.setPower(0);
+                flowerIntakeLeft.setPower(0);
+            }
 
             if(launcherRunning) {
                 launcher.setPower(1);
@@ -119,13 +125,17 @@ public class BasicTeleOpMode extends LinearOpMode {
                 launcher.setPower(0);
             }
 
-            /*
+            if(gamepad1.left_trigger >= 0.5) {
+                transfer.setPower(-1);
+            } else {
+                transfer.setPower(0);
+            }
+
             if(gamepad1.right_trigger >= 0.5) {
                 transfer.setPower(1);
             } else {
                 transfer.setPower(0);
             }
-            */
 
             telemetry.addData("Status", "Initialized");
             telemetry.update();
