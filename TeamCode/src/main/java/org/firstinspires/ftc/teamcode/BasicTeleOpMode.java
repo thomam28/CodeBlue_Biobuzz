@@ -1,12 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-/*
-for continuous rotational servos (mini motors)
-flower intake
-transfer
-use CRServo replaces DcMotor
-*/
-
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -102,7 +95,7 @@ public class BasicTeleOpMode extends LinearOpMode {
             }
 
             if(gamepad1.dpad_down){
-                flowerIntakeRunning = true;
+                flowerIntakeRunning = false;
             }
 
             /*FIXME: this is for when the flower intake servos are replaced
@@ -138,6 +131,20 @@ public class BasicTeleOpMode extends LinearOpMode {
             }
 
             telemetry.addData("Status", "Initialized");
+
+            //printing out all power values for debugging
+            telemetry.addData("FLW Power: ", FLW.getPower());
+            telemetry.addData("FRW Power: ", FRW.getPower());
+            telemetry.addData("BLW Power", BLW.getPower());
+            telemetry.addData("BRW Power", BRW.getPower());
+
+            telemetry.addData("Intake Power", intake.getPower());
+            telemetry.addData("Launcher Power", launcher.getPower());
+
+            telemetry.addData("Flower Intake Left Power", flowerIntakeLeft.getPower());
+            telemetry.addData("Flower Intake Right Power", flowerIntakeRight.getPower());
+            telemetry.addData("Transfer Power", transfer.getPower());
+            
             telemetry.update();
         }
     }
