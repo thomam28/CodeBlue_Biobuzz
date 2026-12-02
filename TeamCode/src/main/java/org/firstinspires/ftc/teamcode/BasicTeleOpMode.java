@@ -144,7 +144,7 @@ public class BasicTeleOpMode extends LinearOpMode {
             telemetry.addData("Flower Intake Left Power", flowerIntakeLeft.getPower());
             telemetry.addData("Flower Intake Right Power", flowerIntakeRight.getPower());
             telemetry.addData("Transfer Power", transfer.getPower());
-            
+
             telemetry.update();
         }
     }
