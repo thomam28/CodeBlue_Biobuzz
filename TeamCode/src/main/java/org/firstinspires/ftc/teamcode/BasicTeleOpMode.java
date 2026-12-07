@@ -16,6 +16,12 @@ public class BasicTeleOpMode extends LinearOpMode {
     private boolean launcherRunning = false;
     private boolean flowerIntakeRunning = false;
 
+    static final double COUNTS_PER_MOTOR_REV = 28;
+    static final double EXTERNAL_GEAR_REDUCTION = 3;
+    static final double COUNTS_PER_WHEEL_REV = COUNTS_PER_MOTOR_REV * EXTERNAL_GEAR_REDUCTION;
+
+    double ticksPerSecond = (6000/60) * COUNTS_PER_WHEEL_REV;
+
     @Override
     public void runOpMode() throws InterruptedException {
         FLW = hardwareMap.get(DcMotor.class, "FLW");
@@ -25,6 +31,7 @@ public class BasicTeleOpMode extends LinearOpMode {
 
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
+        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         flowerIntakeLeft = hardwareMap.get(CRServo.class, "flowerIntakeLeft");
         flowerIntakeRight = hardwareMap.get(CRServo.class, "flowerIntakeRight");
@@ -36,7 +43,7 @@ public class BasicTeleOpMode extends LinearOpMode {
         BRW.setDirection(DcMotorSimple.Direction.REVERSE);
 
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
-        launcher.setDirection(DcMotorSimple.Direction.REVERSE);
+        launcher.setDirection(DcMotorSimple.Direction.FORWARD);
 
         //flower intake directions
         flowerIntakeLeft.setDirection(CRServo.Direction.FORWARD);
@@ -103,7 +110,6 @@ public class BasicTeleOpMode extends LinearOpMode {
             flowerIntakeLeft - expansion hub servo port 0
             */
 
-
             if(flowerIntakeRunning){
                 flowerIntakeRight.setPower(1);
                 flowerIntakeLeft.setPower(1);
@@ -114,8 +120,10 @@ public class BasicTeleOpMode extends LinearOpMode {
 
             if(launcherRunning) {
                 launcher.setPower(1);
+                launcher.setVelocity(ticksPerSecond);
             } else {
                 launcher.setPower(0);
+                launcher.setVelocity(0);
             }
 
             if(gamepad1.left_trigger >= 0.5) {
