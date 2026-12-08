@@ -17,10 +17,10 @@ public class BasicTeleOpMode extends LinearOpMode {
     private boolean flowerIntakeRunning = false;
 
     static final double COUNTS_PER_MOTOR_REV = 28;
-    static final double EXTERNAL_GEAR_REDUCTION = 3;
-    static final double COUNTS_PER_WHEEL_REV = COUNTS_PER_MOTOR_REV * EXTERNAL_GEAR_REDUCTION;
-
-    double ticksPerSecond = (6000/60) * COUNTS_PER_WHEEL_REV;
+    static final double EXTERNAL_GEAR_REDUCTION = 1;
+    static final double TARGET_WHEEL_RPM = 1200;
+    static final double TARGET_MOTOR_RPM = TARGET_WHEEL_RPM * EXTERNAL_GEAR_REDUCTION;
+    static final double ticksPerSecond = (TARGET_MOTOR_RPM / 60) * COUNTS_PER_MOTOR_REV;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -119,7 +119,7 @@ public class BasicTeleOpMode extends LinearOpMode {
             }
 
             if(launcherRunning) {
-                launcher.setPower(1);
+                launcher.setPower(0.2);
                 launcher.setVelocity(ticksPerSecond);
             } else {
                 launcher.setPower(0);
