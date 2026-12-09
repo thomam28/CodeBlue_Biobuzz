@@ -88,15 +88,12 @@ public class BasicTeleOpMode extends LinearOpMode {
                 intakeRunning = !intakeRunning;
             }
 
-            //flower intake
-            //add code for turning off and on
-
             //launcher
             if(gamepad1.crossWasPressed()) {
                 launcherRunning = !launcherRunning;
             }
 
-            //read comments for flower intake
+            //flower intake
             if(gamepad1.dpad_up){
                 flowerIntakeRunning = true;
             }
@@ -105,7 +102,7 @@ public class BasicTeleOpMode extends LinearOpMode {
                 flowerIntakeRunning = false;
             }
 
-            /*FIXME: this is for when the flower intake servos are replaced
+            /* in case the flower intake servos are replaced
             flowerIntakeRight - control hub servo port 4
             flowerIntakeLeft - expansion hub servo port 0
             */
@@ -119,10 +116,8 @@ public class BasicTeleOpMode extends LinearOpMode {
             }
 
             if(launcherRunning) {
-                launcher.setPower(0.2);
                 launcher.setVelocity(ticksPerSecond);
             } else {
-                launcher.setPower(0);
                 launcher.setVelocity(0);
             }
 
@@ -148,6 +143,9 @@ public class BasicTeleOpMode extends LinearOpMode {
 
             telemetry.addData("Intake Power", intake.getPower());
             telemetry.addData("Launcher Power", launcher.getPower());
+
+            telemetry.addData("Target Launcher TPS", ticksPerSecond);
+            telemetry.addData("Actual Launcher TPS", launcher.getVelocity());
 
             telemetry.addData("Flower Intake Left Power", flowerIntakeLeft.getPower());
             telemetry.addData("Flower Intake Right Power", flowerIntakeRight.getPower());
