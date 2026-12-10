@@ -49,7 +49,11 @@ public class BasicTeleOpMode extends LinearOpMode {
         flowerIntakeLeft.setDirection(CRServo.Direction.FORWARD);
         flowerIntakeRight.setDirection(CRServo.Direction.REVERSE);
 
+        telemetry.addData("Status", "Initialized");
         waitForStart();
+        telemetry.addData("Status", "Started");
+        telemetry.update();
+
         while (opModeIsActive()) {
             double y = gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x;
@@ -59,13 +63,13 @@ public class BasicTeleOpMode extends LinearOpMode {
                 FRW.setPower(y);
                 BLW.setPower(y);
                 BRW.setPower(y);
-                telemetry.addData("Y axis value: ", y);
+                telemetry.addData("Y-axis Value: ", y);
             } else if (Math.abs(x) >= 0.4) {
                 FLW.setPower(-x);
                 FRW.setPower(x);
                 BLW.setPower(-x);
                 BRW.setPower(x);
-                telemetry.addData("x axis value: ", x);
+                telemetry.addData("X-axis Value: ", x);
             } else {
                 FLW.setPower(0);
                 FRW.setPower(0);
@@ -123,18 +127,13 @@ public class BasicTeleOpMode extends LinearOpMode {
 
             if(gamepad1.left_trigger >= 0.5) {
                 transfer.setPower(-1);
-            } else {
-                transfer.setPower(0);
-            }
-
-            if(gamepad1.right_trigger >= 0.5) {
+            } else if(gamepad1.right_trigger >= 0.5) {
                 transfer.setPower(1);
             } else {
                 transfer.setPower(0);
             }
 
-            telemetry.addData("Status", "Initialized");
-
+            telemetry.addData("Status", "Running");
             //printing out all power values for debugging
             telemetry.addData("FLW Power: ", FLW.getPower());
             telemetry.addData("FRW Power: ", FRW.getPower());
