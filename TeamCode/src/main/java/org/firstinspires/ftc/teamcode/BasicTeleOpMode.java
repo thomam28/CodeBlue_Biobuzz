@@ -79,7 +79,22 @@ public class BasicTeleOpMode extends LinearOpMode {
 
             //make strafing with bumper controls
             //add code here
-            
+            if(gamepad1.left_bumper){
+                FLW.setPower(-1);
+                FRW.setPower(1);
+                BLW.setPower(1);
+                BRW.setPower(-1);
+            } else if (gamepad1.right_bumper){
+                FLW.setPower(1);
+                FRW.setPower(-1);
+                BLW.setPower(-1);
+                BRW.setPower(1);
+            } else {
+                FLW.setPower(0);
+                FRW.setPower(0);
+                BLW.setPower(0);
+                BRW.setPower(0);
+            }
 
             //pollen intake
             if(intakeRunning) {
