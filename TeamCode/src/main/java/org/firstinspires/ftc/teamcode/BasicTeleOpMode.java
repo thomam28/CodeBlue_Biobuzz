@@ -17,10 +17,12 @@ public class BasicTeleOpMode extends LinearOpMode {
     private boolean flowerIntakeRunning = false;
 
     static final double COUNTS_PER_MOTOR_REV = 28;
-    static final double EXTERNAL_GEAR_REDUCTION = 1;
-    static final double TARGET_WHEEL_RPM = 1200;
-    static final double TARGET_MOTOR_RPM = TARGET_WHEEL_RPM * EXTERNAL_GEAR_REDUCTION;
-    static final double ticksPerSecond = (TARGET_MOTOR_RPM / 60) * COUNTS_PER_MOTOR_REV;
+    static final double TARGET_WHEEL_RPM = 3000;
+    static final double ticksPerSecond = (TARGET_WHEEL_RPM / 60) * COUNTS_PER_MOTOR_REV;
+
+    //extra variables in case external gear reduction changes
+    //static final double EXTERNAL_GEAR_REDUCTION = 1;
+    //static final double TARGET_MOTOR_RPM = TARGET_WHEEL_RPM * EXTERNAL_GEAR_REDUCTION;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -45,7 +47,6 @@ public class BasicTeleOpMode extends LinearOpMode {
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
         launcher.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        //flower intake directions
         flowerIntakeLeft.setDirection(CRServo.Direction.FORWARD);
         flowerIntakeRight.setDirection(CRServo.Direction.REVERSE);
 
@@ -58,6 +59,7 @@ public class BasicTeleOpMode extends LinearOpMode {
             double y = gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x;
 
+            //driving forward, backward, and turning
             if(Math.abs(y) >= 0.4) {
                 FLW.setPower(y);
                 FRW.setPower(y);
@@ -77,8 +79,7 @@ public class BasicTeleOpMode extends LinearOpMode {
                 BRW.setPower(0);
             }
 
-            //make strafing with bumper controls
-            //add code here
+            //strafing
             if(gamepad1.left_bumper){
                 FLW.setPower(-1);
                 FRW.setPower(1);
