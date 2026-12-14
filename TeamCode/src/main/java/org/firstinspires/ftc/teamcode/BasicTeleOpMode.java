@@ -16,11 +16,20 @@ public class BasicTeleOpMode extends LinearOpMode {
     private boolean launcherRunning = false;
     private boolean flowerIntakeRunning = false;
 
+    //the odometry is called pinpointOdometry in the robot configuration
+    //if any teleop code needs to use it then refer to that name
+
     static final double COUNTS_PER_MOTOR_REV = 28;
+    static final double TARGET_WHEEL_RPM = 3000;
+    static final double ticksPerSecond = (TARGET_WHEEL_RPM / 60) * COUNTS_PER_MOTOR_REV;
+
+    /*
+    extra variables in case external gear reduction changes
+    NOTE: when external gear reduction changes, replace the TARGET_WHEEL_RPM...
+    ...inside the parentheses with TARGET_MOTOR_RPM
     static final double EXTERNAL_GEAR_REDUCTION = 1;
-    static final double TARGET_WHEEL_RPM = 1200;
     static final double TARGET_MOTOR_RPM = TARGET_WHEEL_RPM * EXTERNAL_GEAR_REDUCTION;
-    static final double ticksPerSecond = (TARGET_MOTOR_RPM / 60) * COUNTS_PER_MOTOR_REV;
+     */
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -45,7 +54,6 @@ public class BasicTeleOpMode extends LinearOpMode {
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
         launcher.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        //flower intake directions
         flowerIntakeLeft.setDirection(CRServo.Direction.FORWARD);
         flowerIntakeRight.setDirection(CRServo.Direction.REVERSE);
 
@@ -58,6 +66,7 @@ public class BasicTeleOpMode extends LinearOpMode {
             double y = gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x;
 
+            //driving forward, backward, and turning
             if(Math.abs(y) >= 0.4) {
                 FLW.setPower(y);
                 FRW.setPower(y);
@@ -77,8 +86,23 @@ public class BasicTeleOpMode extends LinearOpMode {
                 BRW.setPower(0);
             }
 
-            //make strafing with bumper controls
-            //add code here
+            //strafing
+            if(gamepad1.left_bumper){
+                FLW.setPower(-1);
+                FRW.setPower(1);
+                BLW.setPower(1);
+                BRW.setPower(-1);
+            } else if (gamepad1.right_bumper){
+                FLW.setPower(1);
+                FRW.setPower(-1);
+                BLW.setPower(-1);
+                BRW.setPower(1);
+            } else {
+                FLW.setPower(0);
+                FRW.setPower(0);
+                BLW.setPower(0);
+                BRW.setPower(0);
+            }
 
             //pollen intake
             if(intakeRunning) {
@@ -105,11 +129,6 @@ public class BasicTeleOpMode extends LinearOpMode {
             if(gamepad1.dpad_down){
                 flowerIntakeRunning = false;
             }
-
-            /* in case the flower intake servos are replaced
-            flowerIntakeRight - control hub servo port 4
-            flowerIntakeLeft - expansion hub servo port 0
-            */
 
             if(flowerIntakeRunning){
                 flowerIntakeRight.setPower(1);
