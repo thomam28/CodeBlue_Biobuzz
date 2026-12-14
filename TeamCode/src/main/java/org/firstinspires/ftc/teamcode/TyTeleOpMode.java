@@ -101,8 +101,8 @@ public class TyTeleOpMode extends LinearOpMode {
 
     public void driveRobot() {
         // FTC gamepads report stick-forward as a negative Y value, so negate it.
-        double axial = applyDeadZone(gamepad1.left_stick_y);
-        double lateral = applyDeadZone(-gamepad1.left_stick_x);
+        double axial = applyDeadZone(-gamepad1.left_stick_y);
+        double lateral = applyDeadZone(gamepad1.left_stick_x);
         double yaw = applyDeadZone(-gamepad1.right_stick_x);
 
         // Mecanum mixing allows forward, strafe, and turn at the same time.
