@@ -41,11 +41,12 @@ public class TyTeleOpMode extends LinearOpMode {
     private boolean servoAtPosition2 = false;
     private boolean previousServoButton = false;
 
-    final double launchSpd = 0.20;
+    double launchSpd = 0.50;
     final double launchUnstuckSpd = 0.10;
     final double flowerIntakeSpd = 1.00;
     final double transferSpinSpd = 1.00;
     final double stickDeadZone = 0.10;
+    final double intakePower = 1.00;
 
     @Override
     public void runOpMode() {
@@ -60,7 +61,6 @@ public class TyTeleOpMode extends LinearOpMode {
             driveRobot();
             runMechanisms();
             updateServo();
-            showTelemetry();
             idle();
         }
 
@@ -101,9 +101,9 @@ public class TyTeleOpMode extends LinearOpMode {
 
     public void driveRobot() {
         // FTC gamepads report stick-forward as a negative Y value, so negate it.
-        double axial = applyDeadZone(-gamepad1.left_stick_y);
-        double lateral = applyDeadZone(gamepad1.left_stick_x);
-        double yaw = applyDeadZone(gamepad1.right_stick_x);
+        double axial = applyDeadZone(gamepad1.left_stick_y);
+        double lateral = applyDeadZone(-gamepad1.left_stick_x);
+        double yaw = applyDeadZone(-gamepad1.right_stick_x);
 
         // Mecanum mixing allows forward, strafe, and turn at the same time.
         double frontLeftPower = axial + lateral + yaw;
@@ -117,7 +117,7 @@ public class TyTeleOpMode extends LinearOpMode {
         max = Math.max(max, Math.abs(backLeftPower));
         max = Math.max(max, Math.abs(backRightPower));
 
-        double speedScale = gamepad1.left_bumper ? 0.35 : 1.0;
+        double speedScale = gamepad1.left_trigger_pressed ? 0.35 : 1.0;
         FLW.setPower(speedScale * frontLeftPower / max);
         FRW.setPower(speedScale * frontRightPower / max);
         BLW.setPower(speedScale * backLeftPower / max);
@@ -125,33 +125,43 @@ public class TyTeleOpMode extends LinearOpMode {
     }
 
     public void runMechanisms() {
-        // The two triggers oppose one another, so pressing neither always stops the intake.
-        double intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
-        intake.setPower(intakePower);
-
         if (gamepad1.right_bumper) {
-            launcher.setPower(launchSpd);
+            intake.setPower(intakePower);
+            flowerIntakeLeft.setPower(flowerIntakeSpd);
+            flowerIntakeRight.setPower(-flowerIntakeSpd);
         } else if (gamepad1.left_bumper) {
+            intake.setPower(-intakePower);
+            flowerIntakeLeft.setPower(-flowerIntakeSpd);
+            flowerIntakeRight.setPower(flowerIntakeSpd);
+        } else {
+            intake.setPower(0.0);
+            flowerIntakeLeft.setPower(0.0);
+            flowerIntakeRight.setPower(0.0);
+        }
+
+        if (gamepad1.right_trigger_pressed) {
+            launcher.setPower(launchSpd);
+        } else if (gamepad1.left_trigger_pressed) {
             launcher.setPower(-launchUnstuckSpd);
         } else {
             launcher.setPower(0.0);
         }
 
-        if (gamepad1.a) {
-            flowerIntakeLeft.setPower(flowerIntakeSpd);
-            flowerIntakeRight.setPower(-flowerIntakeSpd);
-        } else {
-            flowerIntakeLeft.setPower(0.0);
-            flowerIntakeRight.setPower(0.0);
-        }
-
-        if (gamepad1.dpad_up) {
-            transfer.setPower(transferSpinSpd);
-        } else if (gamepad1.dpad_down) {
+        if (gamepad1.aWasPressed()) {
             transfer.setPower(-transferSpinSpd);
-        } else {
+        } else if (gamepad1.yWasPressed()) {
+            transfer.setPower(transferSpinSpd);
+        } else if (gamepad1.bWasPressed()) {
             transfer.setPower(0.0);
         }
+
+//        if (gamepad1.dpad_up) {
+//            launchSpd += 0.01;
+//            telemetry.addData("Launcher speed:", "%.2f", launcher.getPower());
+//        } else if (gamepad1.dpad_down) {
+//            launchSpd -= 0.01;
+//            telemetry.addData("Launcher speed:", "%.2f", launcher.getPower());
+//        }
     }
 
     public void updateServo() {
@@ -177,16 +187,15 @@ public class TyTeleOpMode extends LinearOpMode {
         if (launcher != null) launcher.setPower(0.0);
         if (flowerIntakeLeft != null) flowerIntakeLeft.setPower(0.0);
         if (flowerIntakeRight != null) flowerIntakeRight.setPower(0.0);
-        if (transfer != null) transfer.setPower(0.0);
     }
 
-    public void showTelemetry() {
-        telemetry.addData("Drive", gamepad1.left_bumper ? "SLOW" : "FULL");
-        telemetry.addData("Intake", "%.2f", intake.getPower());
-        telemetry.addData("Shooter", "%.2f", launcher.getPower());
-        telemetry.addData("Flower CRServo Left", "%.2f", flowerIntakeLeft.getPower());
-        telemetry.addData("Flower CRServo Right", "%.2f", flowerIntakeRight.getPower());
-        telemetry.addData("Transfer CRServo", "%.2f", transfer.getPower());
-        telemetry.update();
-    }
+//    public void showTelemetry() {
+//        telemetry.addData("Drive", gamepad1.left_bumper ? "SLOW" : "FULL");
+//        telemetry.addData("Intake", "%.2f", intake.getPower());
+//        telemetry.addData("Shooter", "%.2f", launcher.getPower());
+//        telemetry.addData("Flower CRServo Left", "%.2f", flowerIntakeLeft.getPower());
+//        telemetry.addData("Flower CRServo Right", "%.2f", flowerIntakeRight.getPower());
+//        telemetry.addData("Transfer CRServo", "%.2f", transfer.getPower());
+//        telemetry.update();
+//    }
 }
