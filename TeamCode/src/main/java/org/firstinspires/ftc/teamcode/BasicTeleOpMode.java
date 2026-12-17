@@ -7,6 +7,13 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+/*
+* This class was made by @Clara with supervision by @Micah
+* Additionally, @Arhan made additional methods to help fine-tune the driving
+*
+* This class was made for the purpose of teaching and will be eventually archived
+*/
+
 @TeleOp
 public class BasicTeleOpMode extends LinearOpMode {
     private DcMotor FLW, FRW, BLW, BRW;
@@ -19,9 +26,8 @@ public class BasicTeleOpMode extends LinearOpMode {
     //the odometry is called pinpointOdometry in the robot configuration
     //if any teleop code needs to use it then refer to that name
 
-    static final double COUNTS_PER_MOTOR_REV = 28;
-    static final double TARGET_WHEEL_RPM = 3000;
-    static final double ticksPerSecond = (TARGET_WHEEL_RPM / 60) * COUNTS_PER_MOTOR_REV;
+    private static final double COUNTS_PER_MOTOR_REV = 28;
+    private static double TARGET_WHEEL_RPM = 2660;
 
     /*
     extra variables in case external gear reduction changes
@@ -30,6 +36,11 @@ public class BasicTeleOpMode extends LinearOpMode {
     static final double EXTERNAL_GEAR_REDUCTION = 1;
     static final double TARGET_MOTOR_RPM = TARGET_WHEEL_RPM * EXTERNAL_GEAR_REDUCTION;
      */
+
+    //method made by Arhan
+    public double toTPS(double rpm){
+        return (rpm / 60) * COUNTS_PER_MOTOR_REV;
+    }
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -130,6 +141,14 @@ public class BasicTeleOpMode extends LinearOpMode {
                 flowerIntakeRunning = false;
             }
 
+            //adjust launcher RPM (made by Arhan)
+            if(gamepad1.dpadLeftWasPressed()){
+                TARGET_WHEEL_RPM-=20;
+            }
+            if(gamepad1.dpadRightWasPressed()){
+                TARGET_WHEEL_RPM+=20;
+            }
+
             if(flowerIntakeRunning){
                 flowerIntakeRight.setPower(1);
                 flowerIntakeLeft.setPower(1);
@@ -139,7 +158,7 @@ public class BasicTeleOpMode extends LinearOpMode {
             }
 
             if(launcherRunning) {
-                launcher.setVelocity(ticksPerSecond);
+                launcher.setVelocity(toTPS(TARGET_WHEEL_RPM));
             } else {
                 launcher.setVelocity(0);
             }
@@ -148,6 +167,7 @@ public class BasicTeleOpMode extends LinearOpMode {
                 transfer.setPower(-1);
             } else if(gamepad1.right_trigger >= 0.5) {
                 transfer.setPower(1);
+                intake.setPower(-1);
             } else {
                 transfer.setPower(0);
             }
@@ -162,7 +182,7 @@ public class BasicTeleOpMode extends LinearOpMode {
             telemetry.addData("Intake Power", intake.getPower());
             telemetry.addData("Launcher Power", launcher.getPower());
 
-            telemetry.addData("Target Launcher TPS", ticksPerSecond);
+            telemetry.addData("Target Launcher TPS", toTPS(TARGET_WHEEL_RPM));
             telemetry.addData("Actual Launcher TPS", launcher.getVelocity());
 
             telemetry.addData("Flower Intake Left Power", flowerIntakeLeft.getPower());
