@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -14,7 +13,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class PedroTeleOp extends LinearOpMode {
     private Follower follower;
     private DcMotorEx intake, launcher;
-    private Servo light;
     private CRServo flowerIntakeLeft, flowerIntakeRight, transfer;
 
     private boolean intakeRunning = false;
@@ -22,8 +20,11 @@ public class PedroTeleOp extends LinearOpMode {
     private boolean flowerIntakeRunning = false;
 
     private static final double COUNTS_PER_MOTOR_REV = 28;
-    private static double TARGET_WHEEL_RPM = 2660;
-    private static double TICKS_PER_SECOND = (TARGET_WHEEL_RPM / 60) * COUNTS_PER_MOTOR_REV;
+    private double TARGET_WHEEL_RPM = 2660;
+
+    private double getTicksPerSecond(){
+        return (TARGET_WHEEL_RPM / 60) * COUNTS_PER_MOTOR_REV;
+    }
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -34,7 +35,6 @@ public class PedroTeleOp extends LinearOpMode {
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        light = hardwareMap.get(Servo.class, "light");
         flowerIntakeLeft = hardwareMap.get(CRServo.class, "flowerIntakeLeft");
         flowerIntakeRight = hardwareMap.get(CRServo.class, "flowerIntakeRight");
         transfer = hardwareMap.get(CRServo.class, "transfer");
@@ -51,47 +51,49 @@ public class PedroTeleOp extends LinearOpMode {
         telemetry.addData("Status", "Started");
         telemetry.update();
 
-        while (opModeIsActive()) {
+        while(opModeIsActive()) {
             //driving controls
             //left stick moves forward and backward (y-axis), left and right (strafing, x-axis)
             //right stick turns left and right (z-axis)
-            follower.manual(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+            follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
             //intake
-            if (gamepad1.triangleWasPressed()) {
+            if(gamepad1.triangleWasPressed()) {
                 intakeRunning = !intakeRunning;
             }
 
-            if (intakeRunning) {
+            if(intakeRunning) {
                 intake.setPower(1);
             } else {
                 intake.setPower(0);
             }
 
             //launcher
-            if (gamepad1.crossWasPressed()) {
+            if(gamepad1.crossWasPressed()) {
                 launcherRunning = !launcherRunning;
             }
 
-            if (launcherRunning) {
-                launcher.setVelocity(TICKS_PER_SECOND);
+            if(launcherRunning) {
+                launcher.setVelocity(getTicksPerSecond());
             } else {
                 launcher.setVelocity(0);
             }
 
             //adjust launcher rpm
-            if (gamepad1.dpadUpWasPressed()) {
+            if(gamepad1.dpadUpWasPressed()) {
                 TARGET_WHEEL_RPM += 20;
+                launcher.setVelocity(getTicksPerSecond());
             } else if (gamepad1.dpadDownWasPressed()) {
                 TARGET_WHEEL_RPM -= 20;
+                launcher.setVelocity(getTicksPerSecond());
             }
 
             //flower intake
-            if (gamepad1.circleWasPressed()) {
+            if(gamepad1.circleWasPressed()) {
                 flowerIntakeRunning = !flowerIntakeRunning;
             }
 
-            if (flowerIntakeRunning) {
+            if(flowerIntakeRunning) {
                 flowerIntakeLeft.setPower(1);
                 flowerIntakeRight.setPower(1);
             } else {
@@ -116,7 +118,7 @@ public class PedroTeleOp extends LinearOpMode {
             telemetry.addData("Intake Power: ", intake.getPower());
             telemetry.addData("Launcher Power: ", launcher.getPower());
 
-            telemetry.addData("Target Launcher TPS: ", TICKS_PER_SECOND);
+            telemetry.addData("Target Launcher TPS: ", getTicksPerSecond());
             telemetry.addData("Actual Launcher TPS: ", launcher.getVelocity());
 
             telemetry.addData("Flower Intake Left Power: ", flowerIntakeLeft.getPower());
