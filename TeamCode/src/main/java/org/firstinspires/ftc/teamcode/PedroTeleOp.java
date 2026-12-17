@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -55,9 +57,11 @@ public class PedroTeleOp extends LinearOpMode {
             //driving controls
             //left stick moves forward and backward (y-axis), left and right (strafing, x-axis)
             //right stick turns left and right (z-axis)
-            follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+            DrivePowers powers = ManualDrive.fieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, follower.pose().heading());
+            ManualDrive.driveOrHold(follower, powers);
 
             //intake
+
             if(gamepad1.triangleWasPressed()) {
                 intakeRunning = !intakeRunning;
             }
