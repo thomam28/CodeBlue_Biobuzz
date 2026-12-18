@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -53,9 +54,6 @@ public class PedroTeleOp extends LinearOpMode {
 
         if(isStopRequested()) return;
 
-        follower.setPose(OpModeStorage.autonomousEndPose);
-        follower.update();
-
         telemetry.addData("Status", "Started");
         telemetry.update();
 
@@ -63,11 +61,9 @@ public class PedroTeleOp extends LinearOpMode {
             //driving controls
             //left stick moves forward and backward (y-axis), left and right (strafing, x-axis)
             //right stick turns left and right (z-axis)
-            DrivePowers powers = ManualDrive.fieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, follower.pose().heading());
-            ManualDrive.driveOrHold(follower, powers);
+            ManualDrive.driveOrHold(follower, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
             //intake
-
             if(gamepad1.triangleWasPressed()) {
                 intakeRunning = !intakeRunning;
             }
@@ -125,6 +121,7 @@ public class PedroTeleOp extends LinearOpMode {
             telemetry.addData("Status", "Running");
 
             telemetry.addData("Follower Mode: ", follower.mode());
+
             telemetry.addData("Intake Power: ", intake.getPower());
             telemetry.addData("Launcher Power: ", launcher.getPower());
 

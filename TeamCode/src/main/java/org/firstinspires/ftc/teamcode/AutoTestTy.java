@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -44,9 +45,14 @@ public class AutoTestTy extends LinearOpMode {
 
     private static final double COUNTS_PER_MOTOR_REV = 28.0;
     private static final double TARGET_WHEEL_RPM = 2660.0;
+    private static final double TICKS_PER_SECOND_TOLERANCE = 20;
 
     private double getTicksPerSecond() {
         return (TARGET_WHEEL_RPM / 60.0) * COUNTS_PER_MOTOR_REV;
+    }
+
+    private boolean atSpeed() {
+        return Math.abs(launcher.getVelocity() - getTicksPerSecond()) <= TICKS_PER_SECOND_TOLERANCE;
     }
 
     public Command autoRoutine() {
@@ -55,7 +61,10 @@ public class AutoTestTy extends LinearOpMode {
                         launcher.setVelocity(getTicksPerSecond())
                 ),
 
-                waitMs(5000),
+                deadline(
+                        waitMs(3000),
+                        waitUntil(this::atSpeed)
+                ),
 
                 follow(follower, path1()),
                 deadline(
@@ -63,6 +72,7 @@ public class AutoTestTy extends LinearOpMode {
 
                         Groups.loop(
                                 sequential(
+                                        waitUntil(this::atSpeed),
                                         instant(() -> transfer.setPower(-1.0)),
                                         waitMs(500),
 
@@ -116,9 +126,13 @@ public class AutoTestTy extends LinearOpMode {
             follower.update();
             Scheduler.execute();
 
+            //telemetry
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
+            telemetry.addData("Launch velocity ticks/sec", getTicksPerSecond());
+            telemetry.addData("Launcher velocity", launcher.getVelocity());
+            telemetry.addData("At speed", atSpeed());
             telemetry.addData(
                     "Launch target ticks/sec",
                     getTicksPerSecond()

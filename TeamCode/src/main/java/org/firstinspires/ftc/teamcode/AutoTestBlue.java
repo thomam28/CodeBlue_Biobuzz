@@ -61,8 +61,6 @@ public class AutoTestBlue extends LinearOpMode {
 
             telemetry.update();
         }
-
-        OpModeStorage.autonomousEndPose = follower.pose();
     }
 
     public Path autoTestBlue() {
