@@ -24,8 +24,8 @@ public class AutoTest extends LinearOpMode {
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose start = poseFactory.of(10.0647, 8.3484, 90);
-    private final Pose path1 = poseFactory.of(11.7377, 107.6083, 180);
-    private final Pose path1Control1 = poseFactory.of(58.0538, 70.2553, 0);
+    private final Pose simpleAutoR = poseFactory.of(11.7377, 107.6083, 0);
+    private final Pose simpleAutoRControl1 = poseFactory.of(58.0538, 70.2553, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -62,6 +62,6 @@ public class AutoTest extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.curve(start, simpleAutoRControl1, simpleAutoR).linear(start, simpleAutoR);
     }
 }

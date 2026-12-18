@@ -50,6 +50,12 @@ public class PedroTeleOp extends LinearOpMode {
         //OpMode status on driver station
         telemetry.addData("Status", "Initialized");
         waitForStart();
+
+        if(isStopRequested()) return;
+
+        follower.setPose(OpModeStorage.autonomousEndPose);
+        follower.update();
+
         telemetry.addData("Status", "Started");
         telemetry.update();
 
