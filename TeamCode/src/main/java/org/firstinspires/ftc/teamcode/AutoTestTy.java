@@ -39,6 +39,7 @@ public class AutoTestTy extends LinearOpMode {
 
 
     private DcMotorEx launcher, intake;
+    
     private CRServo transfer, flowerIntakeLeft, flowerIntakeRight;
 
 

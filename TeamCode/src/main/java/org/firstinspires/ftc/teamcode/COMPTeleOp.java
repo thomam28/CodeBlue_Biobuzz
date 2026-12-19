@@ -1,9 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -13,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp
-public class PedroTeleOp extends LinearOpMode {
+public class COMPTeleOp extends LinearOpMode {
     private Follower follower;
     private DcMotorEx intake, launcher;
     private CRServo flowerIntakeLeft, flowerIntakeRight, transfer;
