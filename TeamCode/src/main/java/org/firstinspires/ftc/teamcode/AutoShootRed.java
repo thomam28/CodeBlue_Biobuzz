@@ -7,7 +7,6 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.loop;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 
 
@@ -32,7 +31,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 
 @Autonomous
-public class AutoTestTy extends LinearOpMode {
+public class AutoShootRed extends LinearOpMode {
 
 
     private Follower follower;
